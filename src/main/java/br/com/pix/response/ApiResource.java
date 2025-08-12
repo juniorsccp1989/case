@@ -4,6 +4,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 public interface ApiResource {
+	
+	public static final String MSG_SUCESSO = "Executado com sucesso";
 
     default <T> ResponseEntity<ApiResponse<T>> retornarResponsePadrao(
             final HttpStatus httpStatus,
@@ -19,14 +21,22 @@ public interface ApiResource {
      * HTTP 200
      */
     default <T> ResponseEntity<ApiResponse<T>> retornarSucessoPadrao(final T dados) {
-        return retornarResponsePadrao(HttpStatus.OK, null, dados);
+        return retornarResponsePadrao(HttpStatus.OK, MSG_SUCESSO, dados);
     }
+    
+    /*
+     * HTTP 200
+     */
+    default <T> ResponseEntity<ApiResponse<T>> retornarSucessoSemConteudo(String mensagem) {
+        return retornarResponsePadrao(HttpStatus.OK, mensagem, null);
+    }
+
 
     /*
      * HTTP 204
      */
-    default <T> ResponseEntity<ApiResponse<T>> retornarSemConteudoPadrao() {
-        return retornarResponsePadrao(HttpStatus.NO_CONTENT, null, null);
+    default <T> ResponseEntity<ApiResponse<T>> retornarSemConteudoPadrao(String mensagem) {
+        return retornarResponsePadrao(HttpStatus.NO_CONTENT, mensagem, null);
     }
 
     /*

@@ -26,6 +26,7 @@ import br.com.pix.exception.ValidacaoException;
 import br.com.pix.model.ChavePix;
 import br.com.pix.response.ApiResponse;
 import br.com.pix.service.ChavePixService;
+import jakarta.persistence.EntityNotFoundException;
 
 class ChavePixControllerTest {
 
@@ -173,6 +174,16 @@ class ChavePixControllerTest {
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertTrue(response.getBody().getMensagem().contains("Erro inesperado ao buscar a chave Pix."));
+    }
+    
+    @Test
+    void buscarPorId_semConteudo() {
+        when(chavePixService.buscarPorId(id)).thenThrow(new EntityNotFoundException());
+
+        ResponseEntity<ApiResponse<ChavePix>> response = controller.buscarPorId(id);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertTrue(response.getBody().getMensagem().contains("A busca não retornou conteúdo"));
     }
 
     @Test

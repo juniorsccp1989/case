@@ -19,6 +19,8 @@ import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class ChavePixService {
+	
+	private static final String CHAVE_PIX_NAO_ENCONTRADA = "Chave Pix não encontrada";
 
 	private final ChavePixRepository chavePixRepository;
 	
@@ -53,7 +55,7 @@ public class ChavePixService {
 	
 	public ChavePix alterar(UUID id, ChavePixDto dto) throws ValidacaoException {
 	    ChavePix chaveExistente = chavePixRepository.findById(id)
-	            .orElseThrow(() -> new EntityNotFoundException("Chave Pix não encontrada"));
+	            .orElseThrow(() -> new EntityNotFoundException(CHAVE_PIX_NAO_ENCONTRADA));
 
 	    if (Boolean.FALSE.equals(chaveExistente.isAtiva())) {
 	        throw new ValidacaoException("Chave Pix está inativa e não pode ser alterada");
@@ -65,15 +67,22 @@ public class ChavePixService {
 	    if (!chaveExistente.getValorChave().equals(dto.getValorChave())) {
 	    	chavePixValidator.validarFormatoChave(dto);
 	    	chavePixValidator.validarDuplicidadeChave(dto);
+	    	chaveExistente.setValorChave(dto.getValorChave());
 	    }
-
-	    chaveExistente.setValorChave(dto.getValorChave());
+	    
+	    ContaBancaria contaBancaria = chavePixValidator.buscarContaBancaria(dto);
 
 	    if(!dto.getContaBancaria().getNrAgenciaBancaria().equals(chaveExistente.getContaBancaria().getNrAgenciaBancaria()) ||
 	    		!dto.getContaBancaria().getNrContaBancaria().equals(chaveExistente.getContaBancaria().getNrContaBancaria()) ||
 	    		!dto.getContaBancaria().getTipoConta().getId().equals(chaveExistente.getContaBancaria().getTipoConta().getId())) {
-		    ContaBancaria contaBancaria = chavePixValidator.buscarContaBancaria(dto);
+	    	
 		    chaveExistente.setContaBancaria(contaBancaria);
+	    }
+	    
+	    if(!dto.getCliente().getNome().equals(contaBancaria.getCliente().getNome())
+	    		|| !dto.getCliente().getSobrenome().equals(contaBancaria.getCliente().getSobrenome())) {
+	    	chaveExistente.getContaBancaria().getCliente().setNome(dto.getCliente().getNome());
+	    	chaveExistente.getContaBancaria().getCliente().setSobrenome(dto.getCliente().getSobrenome());
 	    }
 
 	    chaveExistente.setDataRegistro(LocalDateTime.now());
@@ -83,7 +92,7 @@ public class ChavePixService {
 	
 	public ChavePix inativar(UUID id) throws ValidacaoException {
 	    ChavePix chave = chavePixRepository.findById(id)
-	            .orElseThrow(() -> new EntityNotFoundException("Chave Pix não encontrada"));
+	            .orElseThrow(() -> new EntityNotFoundException(CHAVE_PIX_NAO_ENCONTRADA));
 
 	    if (Boolean.FALSE.equals(chave.isAtiva())) {
 	        throw new ValidacaoException("Chave Pix já está inativa");
@@ -107,7 +116,7 @@ public class ChavePixService {
 	
 	public ChavePix buscarPorId(UUID id) {
 	    return chavePixRepository.findById(id)
-	            .orElseThrow(() -> new EntityNotFoundException("Chave Pix não encontrada"));
+	            .orElseThrow(() -> new EntityNotFoundException(CHAVE_PIX_NAO_ENCONTRADA));
 	}
 
 	public List<ChavePix> buscarComFiltros(UUID id, Integer tipoChave, String valorChave, String nrAgenciaBancaria, String nrContaBancaria,

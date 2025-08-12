@@ -24,6 +24,7 @@ import br.com.pix.model.ChavePix;
 import br.com.pix.response.ApiResource;
 import br.com.pix.response.ApiResponse;
 import br.com.pix.service.ChavePixService;
+import jakarta.persistence.EntityNotFoundException;
 
 @RestController
 @RequestMapping("/case/chave-pix") 
@@ -84,6 +85,8 @@ public class ChavePixController implements ApiResource {
         try {
             ChavePix chave = chavePixService.buscarPorId(id);
             return retornarSucessoPadrao(chave);
+        } catch (EntityNotFoundException e) {
+        	return retornarSucessoSemConteudo("A busca não retornou conteúdo");
         } catch (Exception e) {
             return retornarErroInterno("Erro inesperado ao buscar a chave Pix.");
         }

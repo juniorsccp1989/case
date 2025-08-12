@@ -62,6 +62,7 @@ class ChavePixServiceTest {
     private TipoConta tipoConta;
     private TipoChavePix tipoChavePix;
     private Cliente cliente;
+    private ClienteDto clienteDto;
     
     @BeforeEach
     void setUp() {
@@ -75,6 +76,7 @@ class ChavePixServiceTest {
         
         cliente = new Cliente();
         cliente.setNome("João");
+        cliente.setSobrenome("Santos");
       
         contaBancaria = new ContaBancaria();
         contaBancaria.setNrAgenciaBancaria(1234);
@@ -92,6 +94,10 @@ class ChavePixServiceTest {
         
         tipoContaDto = new TipoContaDto();
         tipoContaDto.setId(2L);
+        
+        clienteDto = new ClienteDto();
+        clienteDto.setNome("João");
+        clienteDto.setSobrenome("Silva");
 
         contaBancariaDto = new ContaBancariaDto();
         contaBancariaDto.setNrAgenciaBancaria(1234);
@@ -101,7 +107,7 @@ class ChavePixServiceTest {
         dto = new ChavePixDto();
         dto.setValorChave("12345678900");
         dto.setContaBancaria(contaBancariaDto);
-        dto.setCliente(new ClienteDto());
+        dto.setCliente(clienteDto);
         dto.setTipoChavePix(new TipoChavePixDto());
     }
 
@@ -145,6 +151,8 @@ class ChavePixServiceTest {
     void alterar_sucesso() throws Exception {
         when(repository.findById(id)).thenReturn(Optional.of(chavePix));
         when(repository.save(any())).thenReturn(chavePix);
+        
+        when(validator.buscarContaBancaria(dto)).thenReturn(contaBancaria);
 
         dto.setValorChave("0987654321");
         
